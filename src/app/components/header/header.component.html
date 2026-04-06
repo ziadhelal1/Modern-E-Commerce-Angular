@@ -1,0 +1,94 @@
+<nav class="navbar navbar-expand-lg bg-dark shadow-sm py-3 sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-white d-flex align-items-center" routerLink="/">
+      <span class="me-2 fs-4">🛒</span> MyStore
+    </a>
+
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+      data-bs-target="#navMain">
+      <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" fragment="home-section" [class.active]="isHomeActive()">Home</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" fragment="products-section"
+            [class.active]="currentFragment() === 'products-section'" >Products</a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="javascript:void(0)" role="button" data-bs-toggle="dropdown">
+            Categories
+          </a>
+          <ul class="dropdown-menu shadow border-0 dropdown-scrollable">
+            @if (categories().length === 0) {
+            <li><a class="dropdown-item disabled">Loading...</a></li>
+            }
+            <li>
+              <a class="dropdown-item" [routerLink]="['/']" [queryParams]="{ categoryId: null }"
+                fragment="products-section">
+                All Categories
+              </a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            @for (cat of categories(); track cat.id) {
+            <li>
+              <a class="dropdown-item" [routerLink]="['/']" [queryParams]="{ categoryId: cat.id }"
+                fragment="products-section">
+                {{ cat.name }}
+              </a>
+            </li>
+            }
+          </ul>
+        </li>
+        @if (authService.isAuthenticated()) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/my-orders" routerLinkActive="active">My Orders</a>
+        </li>
+        }
+
+        @if (authService.isAdmin()) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active">Admin Panel</a>
+        </li>
+        }
+      </ul>
+
+      <div class="d-flex align-items-center ms-lg-3 gap-3">
+        <a class="nav-link position-relative p-0 text-white me-2" routerLink="/cart" routerLinkActive="active">
+          <i class="bi bi-cart fs-5"></i>
+          @if (cartService.cartCount() > 0) {
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            style="font-size: 0.6rem;">
+            {{ cartService.cartCount() }}
+          </span>
+          }
+        </a>
+
+        @if (authService.isAuthenticated()) {
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-none d-md-flex flex-column text-end">
+            <span class="text-white-50" style="font-size: 0.7rem;">Welcome,</span>
+            <span class="fw-bold text-warning" style="font-size: 0.85rem;">
+              {{ authService.currentUser()?.username || 'User' }}
+            </span>
+          </div>
+
+          <button class="btn btn-outline-danger btn-sm rounded-pill px-3" (click)="onLogout()">Logout</button>
+        </div>
+        } @else {
+        <div class="d-flex align-items-center gap-2">
+          <a class="nav-link text-white small" routerLink="/auth/login">Login</a>
+          <a class="btn btn-warning btn-sm rounded-pill px-3 fw-bold" routerLink="/auth/register">Register</a>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

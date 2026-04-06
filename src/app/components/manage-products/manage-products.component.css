@@ -1,0 +1,23 @@
+.pagination .page-link {
+    cursor: pointer;
+    border-radius: 50% !important; /* شكل دائري زي الصورة */
+    margin: 0 3px;
+    color: #6c757d;
+    border: none;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    color: white;
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: transparent;
+    opacity: 0.5;
+}

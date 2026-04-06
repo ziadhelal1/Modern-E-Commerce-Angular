@@ -1,0 +1,75 @@
+<div class="container mt-5 py-5">
+  @if (isLoading()) {
+  <div class="text-center py-5 my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2 text-muted">Loading order details...</p>
+  </div>
+  }
+
+  @else if (order()) {
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-primary text-white p-3 shadow-sm">
+      <h4 class="mb-0 fw-bold"><i class="fas fa-receipt me-2"></i>Order Details #{{ order().id }}</h4>
+    </div>
+
+    <div class="card-body p-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="py-3">Product</th>
+              <th class="py-3">Price</th>
+              <th class="py-3">Quantity</th>
+              <th class="py-3 text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of order().items; track item.variantId) {
+            <tr>
+              <td>
+                <div class="fw-bold text-dark">{{ item.productName }}</div>
+                <small class="text-muted">SKU: {{ item.sku }}</small>
+              </td>
+              <td>{{ item.unitPrice | currency:'USD' }}</td>
+              <td>
+                <span class="badge bg-light text-dark border">{{ item.quantity }}</span>
+              </td>
+              <td class="text-end fw-bold">{{ (item.unitPrice * item.quantity) | currency:'USD' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row mt-4 align-items-center">
+        <div class="col-md-8 d-flex gap-2">
+          <button class="btn btn-outline-secondary px-4 shadow-sm" routerLink="/my-orders">
+            <i class="fas fa-arrow-left me-2"></i>Back to My Orders
+          </button>
+
+         @if (order().status === 'Pending') {
+    <button class="btn btn-success px-4 shadow-sm" (click)="payNow(order().id)">
+      <i class="fas fa-credit-card me-2"></i>Pay Now
+    </button>
+
+    <button class="btn btn-danger px-4 shadow-sm" (click)="cancelOrder(order().id)">
+      <i class="fas fa-times me-2"></i>Cancel Order
+    </button>
+  }
+
+          @if (order().status === 'Paid') {
+          <button class="btn btn-warning px-4 shadow-sm text-dark" (click)="refundOrder(order().id)">
+            <i class="fas fa-undo me-2"></i>Request Refund
+          </button>
+          }
+        </div>
+
+        <div class="col-md-4 text-end">
+          <h4 class="text-muted mb-1 text-uppercase small fw-bold">Grand Total</h4>
+          <h2 class="text-success fw-bold">{{ order().totalAmount | currency:'USD' }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

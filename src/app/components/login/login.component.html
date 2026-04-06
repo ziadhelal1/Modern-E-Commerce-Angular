@@ -1,0 +1,93 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card shadow-lg border-0 rounded-4 p-4">
+        <div class="card-body">
+
+          <h2 class="text-center fw-bold mb-4 text-primary">Welcome Back</h2>
+          <p class="text-center text-muted mb-4">
+            Please enter your details to sign in.
+          </p>
+          @if (showResendLink) {
+          <div class="alert alert-warning mt-3">
+            Your email is not verified.
+            <button (click)="resendEmail()" class="btn btn-link p-0 fw-bold">Click here to resend link.</button>
+          </div>
+          }
+
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email Address</label>
+
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">📧</span>
+
+                <input type="email" formControlName="email" class="form-control border-start-0"
+                  placeholder="name@example.com"
+                  [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+              </div>
+
+              @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+              <small class="text-danger">A valid email is required.</small>
+              }
+            </div>
+
+            <!-- Password -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Password</label>
+
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">🔒</span>
+
+                <input type="password" formControlName="password" class="form-control border-start-0"
+                  placeholder="••••••••">
+              </div>
+
+              @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+              <small class="text-danger">Password is required.</small>
+              }
+            </div>
+
+            <!-- Forgot password -->
+            <div class="mb-3 text-end">
+              <a routerLink="/auth/forgot-password" class="text-decoration-none small text-primary">
+                نسيت كلمة المرور؟
+              </a>
+            </div>
+
+            <!-- Login button -->
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm"
+                [disabled]="loginForm.invalid">
+                Sign In
+              </button>
+            </div>
+
+            <!-- Divider -->
+            <div class="divider my-3 text-center">OR</div>
+
+            <!-- Google login -->
+            <div class="d-flex justify-content-center">
+              <div id="googleBtn"></div>
+            </div>
+
+            <!-- Register -->
+            <div class="text-center mt-4">
+              <p class="text-muted mb-0">
+                Don't have an account?
+                <a routerLink="/auth/register" class="text-primary fw-bold text-decoration-none">
+                  Register here
+                </a>
+              </p>
+            </div>
+
+          </form>
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="container mt-5 py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary fw-bold text-uppercase">
+      <i class="fas fa-shopping-bag me-2"></i>My Order History
+    </h2>
+    <span class="badge bg-secondary">Total Orders: {{ orders().length }}</span>
+  </div>
+
+  <hr>
+
+  @if (isLoading()) {
+  <div class="text-center my-5 py-5">
+    <div class="spinner-grow text-primary" role="status"></div>
+    <p class="mt-3 text-muted fw-bold">Connecting to server...</p>
+  </div>
+  }
+
+  @else {
+  @if (orders() && orders().length > 0) {
+  <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-dark text-white text-uppercase small">
+          <tr>
+            <th class="px-4 py-3">Order ID</th>
+            <th class="py-3">Date</th>
+            <th class="py-3">Total Amount</th>
+            <th class="py-3">Status</th>
+            <th class="py-3 text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+          <tr>
+            <td class="px-4 fw-bold text-primary">#{{ order.id }}</td>
+            <td class="text-muted small">{{ order.createdAt | date:'medium' }}</td>
+            <td class="fw-bold text-dark">{{ order.totalAmount | currency:'USD' }}</td>
+            <td>
+              <span class="badge px-3 py-2 rounded-pill" [ngClass]="{
+        'bg-success': order.status === 'Paid', 
+        'bg-warning text-dark': order.status === 'Pending', 
+        'bg-info text-dark': order.status === 'Refunded',  'bg-danger': order.status === 'Cancelled'
+      }">
+                <i class="fas me-1" [ngClass]="{
+    'fa-check-circle': order.status === 'Paid',
+    'fa-clock': order.status === 'Pending',
+    'fa-times-circle': order.status === 'Cancelled',
+    'fa-undo-alt': order.status === 'Refunded' }"></i>
+                {{ order.status }}
+              </span>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-outline-primary shadow-sm" [routerLink]="['/order-details', order.id]">
+                <i class="fas fa-eye me-1"></i> Details
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+
+  @else {
+  <div class="text-center py-5 shadow-sm bg-white rounded-3">
+    <i class="fas fa-history fa-4x text-light mb-3"></i>
+    <h4 class="text-muted">You haven't placed any orders yet.</h4>
+    <button class="btn btn-primary mt-3 px-4" routerLink="/products">Shop Now</button>
+  </div>
+  }
+  }
+</div>

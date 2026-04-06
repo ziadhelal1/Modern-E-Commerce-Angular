@@ -1,0 +1,87 @@
+<div class="container mt-5">
+  @if (product(); as p) {
+    <div class="row g-5">
+      
+      <div class="col-md-6">
+        <div class="main-img-container shadow-sm rounded-4 bg-light p-4 text-center">
+          <img [src]="selectedVariant()?.images?.[0]?.url || p.images[0]?.url || 'assets/no-image.png'" 
+               class="img-fluid rounded-3" 
+               style="max-height: 400px; object-fit: contain;" 
+               [alt]="p.name">
+        </div>
+
+        @if (p.images.length > 1) {
+          <div class="d-flex mt-3 gap-2 overflow-auto pb-2">
+            @for (img of p.images; track img.url) {
+              <img [src]="img.url" 
+                   class="img-thumbnail rounded-3 cursor-pointer" 
+                   style="width: 80px; height: 80px; object-fit: cover;"
+                   (click)="updateMainImage(img.url)">
+            }
+          </div>
+        }
+      </div>
+
+      <div class="col-md-6">
+        <nav aria-label="breadcrumb" class="mb-3">
+          <ol class="breadcrumb bg-light p-2 rounded-pill shadow-sm border-0 px-3">
+            <li class="breadcrumb-item"><a routerLink="/products" class="text-decoration-none text-muted">Store</a></li>
+            <li class="breadcrumb-item active text-primary fw-bold">{{ p.categoryName }}</li>
+          </ol>
+        </nav>
+
+        <h1 class="display-5 fw-bold text-dark">{{ p.name }}</h1>
+        
+        <div class="d-flex align-items-center mb-3">
+          <h2 class="text-primary fw-bold mb-0 me-3">
+            ${{ (selectedVariant()?.finalPrice || p.basePrice) | number:'1.2-2' }}
+          </h2>
+          @if (p.basePrice > (selectedVariant()?.finalPrice || p.basePrice)) {
+            <span class="text-muted text-decoration-line-through fs-5">${{ p.basePrice | number:'1.2-2' }}</span>
+          }
+        </div>
+
+        <p class="text-secondary mb-4 leading-relaxed">{{ p.description }}</p>
+
+        @if (p.variants && p.variants.length > 0) {
+          <div class="mb-4">
+            <label class="form-label fw-bold text-dark mb-2">Select Option:</label>
+            <div class="d-flex flex-wrap gap-2">
+              @for (v of p.variants; track v.id) {
+                <button class="btn rounded-pill px-4 py-2 fw-semibold transition-all"
+                        [class.btn-primary]="selectedVariant()?.id === v.id"
+                        [class.btn-outline-secondary]="selectedVariant()?.id !== v.id"
+                        (click)="selectVariant(v)">
+                  {{ v.sku }} 
+                  <small class="ms-1" [class.text-white-50]="selectedVariant()?.id === v.id">
+                    (+${{ v.priceDelta }})
+                  </small>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="d-flex gap-3 align-items-center mt-5">
+          <div class="input-group border rounded-pill overflow-hidden" style="width: 140px;">
+            <button class="btn btn-white border-0 px-3" (click)="decreaseQty()"><i class="bi bi-dash-lg"></i></button>
+            <input type="text" class="form-control border-0 text-center fw-bold bg-white" [value]="quantity()" readonly>
+            <button class="btn btn-white border-0 px-3" (click)="increaseQty()"><i class="bi bi-plus-lg"></i></button>
+          </div>
+
+          <button class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm flex-grow-1" 
+                  (click)="addToCart(p)">
+            <i class="bi bi-cart-plus-fill me-2"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted">Fetching product details...</p>
+    </div>
+  }
+</div>

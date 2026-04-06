@@ -1,0 +1,9 @@
+.breadcrumb-item + .breadcrumb-item::before {
+    content: none; /* بنشيل العلامة الافتراضية عشان حطينا أيقونة */
+}
+.breadcrumb {
+    display: inline-flex;
+    padding: 8px 20px;
+    background: #f8f9fa;
+    border-radius: 50px !important; /* شكل بيضاوي */
+}

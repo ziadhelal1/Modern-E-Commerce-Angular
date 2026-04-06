@@ -1,0 +1,29 @@
+<div class="container mt-5 text-center">
+  <div class="card shadow p-5 border-0 rounded-3">
+    <div class="mb-4">
+      <i class="fas fa-check-circle fa-5x text-success"></i>
+    </div>
+    
+    <h1 class="display-4 fw-bold text-dark">Thank You!</h1>
+    <h2 class="h3 mb-3">Payment Successful</h2>
+    
+    <p class="lead text-muted">Your Order ID is:</p>
+    <code class="d-block mb-4 p-3 bg-light border rounded fw-bold text-primary" style="font-size: 1.2rem;">
+      #{{ orderId }}
+    </code>
+
+    <div class="alert alert-info border-0 shadow-sm">
+      <i class="fas fa-envelope me-2"></i>
+      The invoice details have been sent to your email, and your order will be shipped soon.
+    </div>
+
+    <div class="mt-4 d-flex justify-content-center gap-3">
+      <button class="btn btn-primary btn-lg px-4 shadow-sm" routerLink="/my-orders">
+        <i class="fas fa-list me-2"></i>View My Orders
+      </button>
+      <button class="btn btn-outline-secondary btn-lg px-4 shadow-sm" routerLink="/products">
+        <i class="fas fa-shopping-bag me-2"></i>Continue Shopping
+      </button>
+    </div>
+  </div>
+</div>

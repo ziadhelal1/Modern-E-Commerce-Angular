@@ -1,0 +1,174 @@
+<div class="container mt-4 mb-5">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-primary mb-0">
+                    {{ isEditMode ? 'Edit Product' : 'Add New Product' }}
+                </h2>
+                <button type="button" class="btn btn-outline-secondary btn-sm" routerLink="/admin/products">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </button>
+            </div>
+
+            <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Product Name</label>
+                        <input type="text" class="form-control" formControlName="name"
+                            [class.is-invalid]="productForm.get('name')?.touched && productForm.get('name')?.invalid">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Base Price ($)</label>
+                        <input type="number" class="form-control" formControlName="basePrice">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Category</label>
+                        <select class="form-select" formControlName="categoryId">
+                            <option [value]="null" disabled>Choose Category...</option>
+                            @for (cat of categories(); track cat.id) {
+                                <option [value]="cat.id">{{ cat.name }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Description</label>
+                        <textarea class="form-control" rows="3" formControlName="description"></textarea>
+                    </div>
+
+                    <div class="col-12 mt-4" formArrayName="productImages">
+                        <label class="form-label fw-bold text-secondary border-bottom d-block pb-2 mb-3">
+                            <i class="bi bi-images me-1"></i> Product Gallery
+                        </label>
+                        
+                        <div class="row g-3">
+                            @for (img of productImages.controls; track $index) {
+                                @let i = $index;
+                                <div class="col-6 col-md-3 col-lg-2">
+                                    <div class="card border shadow-sm h-100 position-relative">
+                                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center overflow-hidden" style="height: 120px;">
+                                            @if (img.value) {
+                                                <img [src]="img.value" class="w-100 h-100" style="object-fit: cover;">
+                                            } @else {
+                                                <i class="bi bi-cloud-arrow-up text-muted fs-2"></i>
+                                            }
+                                        </div>
+                                        <input type="file" class="d-none" #fileInput (change)="onFileSelected($event, img)" accept="image/*">
+                                        <div class="card-footer p-1 d-flex gap-1">
+                                            <button type="button" class="btn btn-sm btn-primary flex-grow-1 p-0" (click)="fileInput.click()">
+                                                <small>{{ img.value ? 'Change' : 'Upload' }}</small>
+                                            </button>
+                                            @if (productImages.length > 1) {
+                                                <button type="button" class="btn btn-sm btn-danger p-0 px-2" (click)="removeProductImage(i)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            <div class="col-6 col-md-3 col-lg-2">
+                                <button type="button" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center border-dashed" 
+                                        style="min-height: 120px; border-style: dashed;" (click)="addProductImage()">
+                                    <i class="bi bi-plus-circle fs-3 mb-1"></i>
+                                    <small>Add Image</small>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-5">
+
+                    <div class="col-12" formArrayName="variants">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-box-seam me-2"></i>Product Variants</h4>
+                            <button type="button" class="btn btn-sm btn-primary" (click)="addVariant()">
+                                <i class="bi bi-plus-lg"></i> Add Variant
+                            </button>
+                        </div>
+
+                        @for (variant of variants.controls; track $index) {
+                            @let i = $index;
+                            <div [formGroupName]="i" class="card border-0 bg-light mb-4 shadow-sm">
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">SKU</label>
+                                            <input type="text" class="form-control" formControlName="sku">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-bold">Price Delta ($)</label>
+                                            <input type="number" class="form-control" formControlName="priceDelta">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-bold">Stock</label>
+                                            <input type="number" class="form-control" formControlName="stockQuantity">
+                                        </div>
+                                        <div class="col-md-2 d-flex align-items-end">
+                                            <button type="button" class="btn btn-outline-danger w-100" (click)="removeVariant(i)" *ngIf="variants.length > 1">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </div>
+
+                                        <div class="col-12 mt-3" [formArrayName]="'imageUrls'">
+                                            <label class="small fw-bold text-muted mb-2 d-block">
+                                                <i class="bi bi-images me-1"></i> Variant Images
+                                            </label>
+                                            <div class="row g-2">
+                                                @for (vImg of getVariantImages(i).controls; track $index) {
+                                                    @let j = $index;
+                                                    <div class="col-6 col-md-3 col-lg-2">
+                                                        <div class="card border shadow-sm h-100 position-relative">
+                                                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center overflow-hidden" style="height: 100px;">
+                                                                @if (vImg.value) {
+                                                                    <img [src]="vImg.value" class="w-100 h-100" style="object-fit: cover;">
+                                                                } @else {
+                                                                    <i class="bi bi-camera text-muted fs-4"></i>
+                                                                }
+                                                            </div>
+                                                            <input type="file" class="d-none" #vInput (change)="onFileSelected($event, vImg)" accept="image/*">
+                                                            <div class="card-footer p-1 d-flex gap-1">
+                                                                <button type="button" class="btn btn-sm btn-primary flex-grow-1 p-0" (click)="vInput.click()">
+                                                                    <small style="font-size: 10px;">{{ vImg.value ? 'Change' : 'Upload' }}</small>
+                                                                </button>
+                                                                @if (getVariantImages(i).length > 1) {
+                                                                    <button type="button" class="btn btn-sm btn-danger p-0 px-2" (click)="removeVariantImage(i, j)">
+                                                                        <i class="bi bi-trash" style="font-size: 12px;"></i>
+                                                                    </button>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                <div class="col-6 col-md-3 col-lg-2">
+                                                    <button type="button" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center border-dashed" 
+                                                            style="min-height: 100px; border-style: dashed; background-color: transparent;" 
+                                                            (click)="addVariantImage(i)">
+                                                        <i class="bi bi-plus-circle fs-4 mb-1"></i>
+                                                        <small style="font-size: 10px;">Add Image</small>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-12 mt-5 py-3 border-top d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 shadow" [disabled]="isLoading() || productForm.invalid">
+                            @if (isLoading()) {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            {{ isEditMode ? 'Save Changes' : 'Create Product' }}
+                        </button>
+                        <button type="button" class="btn btn-light btn-lg px-4 border" routerLink="/admin/products">Cancel</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
